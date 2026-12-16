@@ -5,6 +5,14 @@ static juce::String utf8Str(const char* text)
     return juce::String(juce::CharPointer_UTF8(text));
 }
 
+static juce::Font makeFont(float height, bool bold = false)
+{
+    auto opts = juce::FontOptions().withHeight(height);
+    if (bold)
+        opts = opts.withStyle("Bold");
+    return juce::Font(opts);
+}
+
 CyberLookAndFeel::CyberLookAndFeel()
 {
     setColour(juce::ComboBox::backgroundColourId, juce::Colour(0xff131726));
@@ -29,14 +37,11 @@ void CyberLookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, int wid
     const float radius = juce::jmin(static_cast<float>(width), static_cast<float>(height)) * 0.5f - 5.0f;
     const float centreX = static_cast<float>(x) + static_cast<float>(width) * 0.5f;
     const float centreY = static_cast<float>(y) + static_cast<float>(height) * 0.5f;
-    const float rx = centreX - radius;
-    const float ry = centreY - radius;
-    const float rw = radius * 2.0f;
     const float angle = rotaryStartAngle + sliderPos * (rotaryEndAngle - rotaryStartAngle);
 
     auto accent = slider.findColour(juce::Slider::thumbColourId);
 
-    // Внешнее неоновое свечение дуги
+    // Р’РЅРµС€РЅРµРµ РЅРµРѕРЅРѕРІРѕРµ СЃРІРµС‡РµРЅРёРµ РґСѓРіРё
     juce::Path bgArc;
     bgArc.addCentredArc(centreX, centreY, radius, radius, 0.0f, rotaryStartAngle, rotaryEndAngle, true);
     g.setColour(juce::Colour(0xff1e293b));
@@ -53,7 +58,7 @@ void CyberLookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, int wid
         g.strokePath(glowArc, juce::PathStrokeType(4.5f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
     }
 
-    // Металлический корпус ручки
+    // РњРµС‚Р°Р»Р»РёС‡РµСЃРєРёР№ РєРѕСЂРїСѓСЃ СЂСѓС‡РєРё
     const float capR = radius - 6.5f;
     juce::ColourGradient capGrad(juce::Colour(0xff262f47), centreX - capR, centreY - capR,
                                  juce::Colour(0xff0d111c), centreX + capR, centreY + capR, true);
@@ -63,7 +68,7 @@ void CyberLookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, int wid
     g.setColour(accent.withAlpha(0.55f));
     g.drawEllipse(centreX - capR, centreY - capR, capR * 2.0f, capR * 2.0f, 1.3f);
 
-    // Риска-указатель на ручке
+    // Р РёСЃРєР°-СѓРєР°Р·Р°С‚РµР»СЊ РЅР° СЂСѓС‡РєРµ
     juce::Path pointer;
     const float pointerLen = capR * 0.65f;
     const float pointerThick = 2.6f;
@@ -170,12 +175,12 @@ PonyBeatbreakerAudioProcessorEditor::PonyBeatbreakerAudioProcessorEditor(PonyBea
     setSize(980, 675);
 
     titleLabel.setText("PONY BEATBREAKER // CYBER-RACK", juce::dontSendNotification);
-    titleLabel.setFont(juce::Font(21.0f, juce::Font::bold));
+    titleLabel.setFont(makeFont(21.0f, true));
     titleLabel.setColour(juce::Label::textColourId, juce::Colour(0xfff8fafc));
     addAndMakeVisible(titleLabel);
 
-    subtitleLabel.setText(utf8Str(u8"НЕЙРО-ГЛИТЧ И САТУРАЦИЯ // 6 DSP-МОДУЛЕЙ + ОСЦИЛЛОГРАФ"), juce::dontSendNotification);
-    subtitleLabel.setFont(juce::Font(11.0f, juce::Font::bold));
+    subtitleLabel.setText(utf8Str(u8"РќР•Р™Р Рћ-Р“Р›РРўР§ Р РЎРђРўРЈР РђР¦РРЇ // 6 DSP-РњРћР”РЈР›Р•Р™ + РћРЎР¦РР›Р›РћР“Р РђР¤"), juce::dontSendNotification);
+    subtitleLabel.setFont(makeFont(11.0f, true));
     subtitleLabel.setColour(juce::Label::textColourId, juce::Colour(0xff38bdf8));
     addAndMakeVisible(subtitleLabel);
 
@@ -211,21 +216,21 @@ PonyBeatbreakerAudioProcessorEditor::PonyBeatbreakerAudioProcessorEditor(PonyBea
         presetBox.setSelectedId(((cur + 1) % total) + 1, juce::sendNotification);
     };
 
-    randomBtn.setButtonText(utf8Str(u8"РАНДОМ"));
+    randomBtn.setButtonText(utf8Str(u8"Р РђРќР”РћРњ"));
     styleTopBtn(randomBtn, juce::Colour(0xff4c1d95), juce::Colour(0xff8b5cf6));
     randomBtn.onClick = [this]() { audioProcessor.randomizeParameters(); };
 
-    pureBeatButton.setButtonText(utf8Str(u8"PURE BEAT (ЧИСТЫЙ)"));
+    pureBeatButton.setButtonText(utf8Str(u8"PURE BEAT (Р§РРЎРўР«Р™)"));
     pureBeatButton.setClickingTogglesState(true);
     styleTopBtn(pureBeatButton, juce::Colour(0xff1e293b), juce::Colour(0xfff43f5e));
 
-    organicLeftLabel.setText(utf8Str(u8"ОРГАНИКА"), juce::dontSendNotification);
-    organicLeftLabel.setFont(juce::Font(13.0f, juce::Font::bold));
+    organicLeftLabel.setText(utf8Str(u8"РћР Р“РђРќРРљРђ"), juce::dontSendNotification);
+    organicLeftLabel.setFont(makeFont(13.0f, true));
     organicLeftLabel.setColour(juce::Label::textColourId, juce::Colour(0xff2dd4bf));
     addAndMakeVisible(organicLeftLabel);
 
-    chaosRightLabel.setText(utf8Str(u8"ХАОС"), juce::dontSendNotification);
-    chaosRightLabel.setFont(juce::Font(13.0f, juce::Font::bold));
+    chaosRightLabel.setText(utf8Str(u8"РҐРђРћРЎ"), juce::dontSendNotification);
+    chaosRightLabel.setFont(makeFont(13.0f, true));
     chaosRightLabel.setColour(juce::Label::textColourId, juce::Colour(0xfff43f5e));
     chaosRightLabel.setJustificationType(juce::Justification::centredRight);
     addAndMakeVisible(chaosRightLabel);
@@ -240,12 +245,12 @@ PonyBeatbreakerAudioProcessorEditor::PonyBeatbreakerAudioProcessorEditor(PonyBea
         k.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
         k.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 64, 18);
         k.setColour(juce::Slider::thumbColourId, col);
-        if (suffix[0] != ' ')
+        if (suffix != nullptr && suffix[0] != '\0')
             k.setTextValueSuffix(suffix);
         addAndMakeVisible(k);
 
         lbl.setText(utf8Str(txt), juce::dontSendNotification);
-        lbl.setFont(juce::Font(11.0f, juce::Font::bold));
+        lbl.setFont(makeFont(11.0f, true));
         lbl.setColour(juce::Label::textColourId, juce::Colour(0xffcbd5e1));
         lbl.setJustificationType(juce::Justification::centred);
         addAndMakeVisible(lbl);
@@ -260,27 +265,27 @@ PonyBeatbreakerAudioProcessorEditor::PonyBeatbreakerAudioProcessorEditor(PonyBea
     };
 
     // 1. TEMPO WARP
-    setupModuleBtn(warpToggle, u8"1. TEMPO WARP (ЛЕНТА)", juce::Colour(0xff38bdf8));
-    setupKnob(warpDepthKnob, warpKnobLbl, u8"ГЛУБИНА", juce::Colour(0xff38bdf8));
+    setupModuleBtn(warpToggle, u8"1. TEMPO WARP (Р›Р•РќРўРђ)", juce::Colour(0xff38bdf8));
+    setupKnob(warpDepthKnob, warpKnobLbl, u8"Р“Р›РЈР‘РРќРђ", juce::Colour(0xff38bdf8));
 
     // 2. CHAOS PITCH
-    setupModuleBtn(pitchToggle, u8"2. CHAOS PITCH (ЛАД)", juce::Colour(0xffa855f7));
-    setupKnob(pitchAmtKnob, pitchKnobLbl, u8"СТУПЕНИ", juce::Colour(0xffa855f7));
-    pitchScaleBox.addItem(utf8Str(u8"Минор"), 1);
-    pitchScaleBox.addItem(utf8Str(u8"Пентатоника"), 2);
-    pitchScaleBox.addItem(utf8Str(u8"Октавы"), 3);
-    pitchScaleBox.addItem(utf8Str(u8"Квинты"), 4);
+    setupModuleBtn(pitchToggle, u8"2. CHAOS PITCH (Р›РђР”)", juce::Colour(0xffa855f7));
+    setupKnob(pitchAmtKnob, pitchKnobLbl, u8"РЎРўРЈРџР•РќР", juce::Colour(0xffa855f7));
+    pitchScaleBox.addItem(utf8Str(u8"РњРёРЅРѕСЂ"), 1);
+    pitchScaleBox.addItem(utf8Str(u8"РџРµРЅС‚Р°С‚РѕРЅРёРєР°"), 2);
+    pitchScaleBox.addItem(utf8Str(u8"РћРєС‚Р°РІС‹"), 3);
+    pitchScaleBox.addItem(utf8Str(u8"РљРІРёРЅС‚С‹"), 4);
     pitchScaleBox.setSelectedId(1, juce::dontSendNotification);
     addAndMakeVisible(pitchScaleBox);
 
     // 3. EAR FLIP
-    setupModuleBtn(earFlipToggle, u8"3. EAR FLIP (СТЕРЕО)", juce::Colour(0xff2dd4bf));
-    setupKnob(earFlipSpdKnob, earFlipSpdLbl, u8"СКОРОСТЬ", juce::Colour(0xff2dd4bf));
-    setupKnob(stereoWidthKnob, stereoWidthLbl, u8"ШИРИНА", juce::Colour(0xff5eead4));
+    setupModuleBtn(earFlipToggle, u8"3. EAR FLIP (РЎРўР•Р Р•Рћ)", juce::Colour(0xff2dd4bf));
+    setupKnob(earFlipSpdKnob, earFlipSpdLbl, u8"РЎРљРћР РћРЎРўР¬", juce::Colour(0xff2dd4bf));
+    setupKnob(stereoWidthKnob, stereoWidthLbl, u8"РЁРР РРќРђ", juce::Colour(0xff5eead4));
 
     // 4. STUTTER & GATE
     setupModuleBtn(stutterToggle, u8"4. STUTTER & GATE", juce::Colour(0xfff43f5e));
-    setupKnob(stutterChopKnob, stutterChopLbl, u8"ПЛОТНОСТЬ", juce::Colour(0xfff43f5e));
+    setupKnob(stutterChopKnob, stutterChopLbl, u8"РџР›РћРўРќРћРЎРўР¬", juce::Colour(0xfff43f5e));
     stutterGridBox.addItem("1/8", 1);
     stutterGridBox.addItem("1/16", 2);
     stutterGridBox.addItem("1/32", 3);
@@ -289,17 +294,17 @@ PonyBeatbreakerAudioProcessorEditor::PonyBeatbreakerAudioProcessorEditor(PonyBea
 
     // 5. REVERSE & TAPE STOP
     setupModuleBtn(reverseToggle, u8"5. REVERSE & STOP", juce::Colour(0xfffbbf24));
-    setupKnob(reverseAmtKnob, reverseAmtLbl, u8"РЕВЕРС", juce::Colour(0xfffbbf24));
-    setupKnob(tapeStopKnob, tapeStopLbl, u8"СТОП ЛЕНТЫ", juce::Colour(0xfff59e0b));
+    setupKnob(reverseAmtKnob, reverseAmtLbl, u8"Р Р•Р’Р•Р РЎ", juce::Colour(0xfffbbf24));
+    setupKnob(tapeStopKnob, tapeStopLbl, u8"РЎРўРћРџ Р›Р•РќРўР«", juce::Colour(0xfff59e0b));
 
     // 6. SATURATION & FILTER
     setupModuleBtn(fatToggle, u8"6. SATURATION & FILTER", juce::Colour(0xfffb923c));
-    setupKnob(fatDriveKnob, fatDriveLbl, u8"САТУРАЦИЯ", juce::Colour(0xfffb923c));
-    setupKnob(filterCutoffKnob, filterCutoffLbl, u8"СРЕЗ ФИЛЬТРА", juce::Colour(0xfffef08a), " Hz");
+    setupKnob(fatDriveKnob, fatDriveLbl, u8"РЎРђРўРЈР РђР¦РРЇ", juce::Colour(0xfffb923c));
+    setupKnob(filterCutoffKnob, filterCutoffLbl, u8"РЎР Р•Р— Р¤РР›Р¬РўР Рђ", juce::Colour(0xfffef08a), " Hz");
 
-    // Мастер-секция
+    // РњР°СЃС‚РµСЂ-СЃРµРєС†РёСЏ
     setupKnob(dryWetKnob, dryWetLbl, u8"DRY / WET", juce::Colour(0xff38bdf8));
-    setupKnob(outGainKnob, outGainLbl, u8"ВЫХОД (дБ)", juce::Colour(0xff4ade80), " dB");
+    setupKnob(outGainKnob, outGainLbl, u8"Р’Р«РҐРћР” (РґР‘)", juce::Colour(0xff4ade80), " dB");
 
     auto& apvts = audioProcessor.apvts;
     pureBeatAtt = std::make_unique<ButtonAttachment>(apvts, "pure_beat", pureBeatButton);
@@ -346,13 +351,13 @@ void PonyBeatbreakerAudioProcessorEditor::timerCallback()
 
 void PonyBeatbreakerAudioProcessorEditor::paint(juce::Graphics& g)
 {
-    // Тёмный техно-корпус с карбоновой сеткой
+    // РўС‘РјРЅС‹Р№ С‚РµС…РЅРѕ-РєРѕСЂРїСѓСЃ СЃ РєР°СЂР±РѕРЅРѕРІРѕР№ СЃРµС‚РєРѕР№
     juce::ColourGradient bgGrad(juce::Colour(0xff0b0f19), 0.0f, 0.0f,
                                 juce::Colour(0xff05070c), 0.0f, static_cast<float>(getHeight()), false);
     g.setGradientFill(bgGrad);
     g.fillAll();
 
-    // Тонкая кибер-сетка на фоне
+    // РўРѕРЅРєР°СЏ РєРёР±РµСЂ-СЃРµС‚РєР° РЅР° С„РѕРЅРµ
     g.setColour(juce::Colour(0xff131b2e).withAlpha(0.45f));
     for (int gx = 0; gx < getWidth(); gx += 24)
         g.drawVerticalLine(gx, 0.0f, static_cast<float>(getHeight()));
@@ -365,7 +370,7 @@ void PonyBeatbreakerAudioProcessorEditor::paint(juce::Graphics& g)
     g.setColour(juce::Colour(0xff26344f));
     g.drawRoundedRectangle(outerFrame, 14.0f, 1.5f);
 
-    // Боковые "рэковые уши" с винтами
+    // Р‘РѕРєРѕРІС‹Рµ "СЂСЌРєРѕРІС‹Рµ СѓС€Рё" СЃ РІРёРЅС‚Р°РјРё
     g.setColour(juce::Colour(0xff1e293b));
     for (float sy : { 26.0f, static_cast<float>(getHeight() - 26) })
     {
@@ -378,14 +383,14 @@ void PonyBeatbreakerAudioProcessorEditor::paint(juce::Graphics& g)
         }
     }
 
-    // Дисплей телеметрии (Осциллограф + 16-шаговая матрица)
+    // Р”РёСЃРїР»РµР№ С‚РµР»РµРјРµС‚СЂРёРё (РћСЃС†РёР»Р»РѕРіСЂР°С„ + 16-С€Р°РіРѕРІР°СЏ РјР°С‚СЂРёС†Р°)
     auto displayRect = juce::Rectangle<float>(24.0f, 74.0f, static_cast<float>(getWidth() - 48), 96.0f);
     g.setColour(juce::Colour(0xff070a12));
     g.fillRoundedRectangle(displayRect, 10.0f);
     g.setColour(juce::Colour(0xff1e3a5f));
     g.drawRoundedRectangle(displayRect, 10.0f, 1.4f);
 
-    // Левая часть дисплея: Живой осциллограф
+    // Р›РµРІР°СЏ С‡Р°СЃС‚СЊ РґРёСЃРїР»РµСЏ: Р–РёРІРѕР№ РѕСЃС†РёР»Р»РѕРіСЂР°С„
     auto scopeRect = displayRect.withWidth(displayRect.getWidth() * 0.56f).reduced(10.0f, 8.0f);
     g.setColour(juce::Colour(0xff111c30));
     g.drawHorizontalLine(static_cast<int>(scopeRect.getCentreY()), scopeRect.getX(), scopeRect.getRight());
@@ -410,11 +415,11 @@ void PonyBeatbreakerAudioProcessorEditor::paint(juce::Graphics& g)
     g.strokePath(wavePath, juce::PathStrokeType(1.8f));
 
     g.setColour(juce::Colour(0xff64748b));
-    g.setFont(juce::Font(10.0f, juce::Font::bold));
-    g.drawText(utf8Str(u8"LIVE OSCILLOSCOPE // BASS SAFE < 120 Гц"),
+    g.setFont(makeFont(10.0f, true));
+    g.drawText(utf8Str(u8"LIVE OSCILLOSCOPE // BASS SAFE < 120 Р“С†"),
                static_cast<int>(scopeRect.getX()), static_cast<int>(scopeRect.getY()), 260, 14, juce::Justification::centredLeft);
 
-    // Правая часть дисплея: 16-шаговый матричный секвенсор событий
+    // РџСЂР°РІР°СЏ С‡Р°СЃС‚СЊ РґРёСЃРїР»РµСЏ: 16-С€Р°РіРѕРІС‹Р№ РјР°С‚СЂРёС‡РЅС‹Р№ СЃРµРєРІРµРЅСЃРѕСЂ СЃРѕР±С‹С‚РёР№
     auto matrixRect = displayRect.withLeft(scopeRect.getRight() + 14.0f).reduced(8.0f, 8.0f);
     g.setColour(juce::Colour(0xff64748b));
     g.drawText(utf8Str(u8"16-STEP CHAOS MATRIX (PITCH / STUTTER / REV / STOP)"),
@@ -431,7 +436,7 @@ void PonyBeatbreakerAudioProcessorEditor::paint(juce::Graphics& g)
         const float cx = matrixRect.getX() + static_cast<float>(s) * (cellW + 3.0f);
         auto cell = juce::Rectangle<float>(cx, cellY, cellW, cellH);
 
-        const int flags = audioProcessor.stepActivityFlags[static_cast<size_t>(s)].load();
+        const int stepBits = audioProcessor.stepActivityFlags[static_cast<size_t>(s)].load();
         const bool isCurrent = (s == activeStep);
 
         g.setColour(isCurrent ? juce::Colour(0xff1e293b) : juce::Colour(0xff0d1322));
@@ -439,7 +444,7 @@ void PonyBeatbreakerAudioProcessorEditor::paint(juce::Graphics& g)
         g.setColour(isCurrent ? juce::Colour(0xff38bdf8) : juce::Colour(0xff1e293b));
         g.drawRoundedRectangle(cell, 4.0f, isCurrent ? 1.5f : 1.0f);
 
-        // 4 мини-светодиода внутри шага (Pitch, Stutter, Reverse, TapeStop)
+        // 4 РјРёРЅРё-СЃРІРµС‚РѕРґРёРѕРґР° РІРЅСѓС‚СЂРё С€Р°РіР° (Pitch, Stutter, Reverse, TapeStop)
         const float dotH = (cellH - 12.0f) / 4.0f;
         const juce::Colour dotCols[4] = {
             juce::Colour(0xffa855f7), // Pitch
@@ -450,7 +455,7 @@ void PonyBeatbreakerAudioProcessorEditor::paint(juce::Graphics& g)
 
         for (int b = 0; b < 4; ++b)
         {
-            const bool bitOn = (flags & (1 << b)) != 0;
+            const bool bitOn = (stepBits & (1 << b)) != 0;
             auto dRect = juce::Rectangle<float>(cx + 3.0f, cellY + 3.0f + static_cast<float>(b) * (dotH + 2.0f),
                                                 cellW - 6.0f, dotH);
             g.setColour(bitOn ? dotCols[b] : juce::Colour(0xff172033));
@@ -458,14 +463,14 @@ void PonyBeatbreakerAudioProcessorEditor::paint(juce::Graphics& g)
         }
     }
 
-    // Панель Органика <-> Хаос
+    // РџР°РЅРµР»СЊ РћСЂРіР°РЅРёРєР° <-> РҐР°РѕСЃ
     auto chaosBar = juce::Rectangle<float>(24.0f, 180.0f, static_cast<float>(getWidth() - 48), 40.0f);
     g.setColour(juce::Colour(0xff111726));
     g.fillRoundedRectangle(chaosBar, 8.0f);
     g.setColour(juce::Colour(0xff293548));
     g.drawRoundedRectangle(chaosBar, 8.0f, 1.0f);
 
-    // 6 рэковых стоек (2 ряда по 3 карточки)
+    // 6 СЂСЌРєРѕРІС‹С… СЃС‚РѕРµРє (2 СЂСЏРґР° РїРѕ 3 РєР°СЂС‚РѕС‡РєРё)
     struct RackCard { bool active; juce::Colour col; };
     RackCard racks[6] = {
         { audioProcessor.warpActivePulse.load(),    juce::Colour(0xff38bdf8) },
@@ -496,7 +501,7 @@ void PonyBeatbreakerAudioProcessorEditor::paint(juce::Graphics& g)
         g.setColour(racks[idx].active ? racks[idx].col.withAlpha(0.65f) : juce::Colour(0xff1e293b));
         g.drawRoundedRectangle(card, 10.0f, 1.3f);
 
-        // Неоновая верхняя полоска-индикатор стойки
+        // РќРµРѕРЅРѕРІР°СЏ РІРµСЂС…РЅСЏСЏ РїРѕР»РѕСЃРєР°-РёРЅРґРёРєР°С‚РѕСЂ СЃС‚РѕР№РєРё
         if (racks[idx].active)
         {
             g.setColour(racks[idx].col);
@@ -504,7 +509,7 @@ void PonyBeatbreakerAudioProcessorEditor::paint(juce::Graphics& g)
         }
     }
 
-    // Нижняя мастер-панель + стерео-индикатор L/R
+    // РќРёР¶РЅСЏСЏ РјР°СЃС‚РµСЂ-РїР°РЅРµР»СЊ + СЃС‚РµСЂРµРѕ-РёРЅРґРёРєР°С‚РѕСЂ L/R
     auto masterBar = juce::Rectangle<float>(24.0f, 558.0f, static_cast<float>(getWidth() - 48), 96.0f);
     g.setColour(juce::Colour(0xff0f1624));
     g.fillRoundedRectangle(masterBar, 10.0f);
@@ -512,18 +517,16 @@ void PonyBeatbreakerAudioProcessorEditor::paint(juce::Graphics& g)
     g.drawRoundedRectangle(masterBar, 10.0f, 1.2f);
 
     g.setColour(juce::Colour(0xff94a3b8));
-    g.setFont(juce::Font(11.5f, juce::Font::bold));
+    g.setFont(makeFont(11.5f, true));
     g.drawText(utf8Str(u8"MASTER OUTPUT & SAFETY LIMITER"),
                38, 568, 280, 18, juce::Justification::centredLeft);
 
     g.setColour(juce::Colour(0xff64748b));
-    g.setFont(juce::Font(11.0f));
-    g.drawText(utf8Str(u8"• Bass Safe: саб-низ (< 120 Гц) остаётся моно в центре
-• Chaos Guard: лимит 70% при связке Warp + Stutter
-• Soft Ceiling: мягкое ограничение пиков на выходе"),
-               38, 590, 390, 54, juce::Justification::topLeft);
+    g.setFont(makeFont(11.0f, false));
+    g.drawText(utf8Str(u8"вЂў Bass Safe: СЃР°Р±-РЅРёР· (< 120 Р“С†) РѕСЃС‚Р°С‘С‚СЃСЏ РјРѕРЅРѕ РІ С†РµРЅС‚СЂРµ\nвЂў Chaos Guard: Р»РёРјРёС‚ 70% РїСЂРё СЃРІСЏР·РєРµ Warp + Stutter\nвЂў Soft Ceiling: РјСЏРіРєРѕРµ РѕРіСЂР°РЅРёС‡РµРЅРёРµ РїРёРєРѕРІ РЅР° РІС‹С…РѕРґРµ"),
+               38, 590, 390, 54, juce::Justification::topLeft, true);
 
-    // Стерео-индикаторы уровня L / R справа в мастер-секции
+    // РЎС‚РµСЂРµРѕ-РёРЅРґРёРєР°С‚РѕСЂС‹ СѓСЂРѕРІРЅСЏ L / R СЃРїСЂР°РІР° РІ РјР°СЃС‚РµСЂ-СЃРµРєС†РёРё
     const float lvlL = juce::jlimit(0.0f, 1.0f, audioProcessor.outputLevelL.load());
     const float lvlR = juce::jlimit(0.0f, 1.0f, audioProcessor.outputLevelR.load());
     const float meterX = static_cast<float>(getWidth() - 250);
@@ -531,7 +534,7 @@ void PonyBeatbreakerAudioProcessorEditor::paint(juce::Graphics& g)
 
     auto drawMeter = [&](float yOffset, const char* chLabel, float val) {
         g.setColour(juce::Colour(0xffcbd5e1));
-        g.setFont(juce::Font(11.0f, juce::Font::bold));
+        g.setFont(makeFont(11.0f, true));
         g.drawText(chLabel, static_cast<int>(meterX - 20), static_cast<int>(yOffset - 2), 16, 16, juce::Justification::centred);
 
         auto bg = juce::Rectangle<float>(meterX, yOffset, meterW, 12.0f);
@@ -555,7 +558,7 @@ void PonyBeatbreakerAudioProcessorEditor::resized()
 {
     auto bounds = getLocalBounds().reduced(24);
 
-    // Шапка
+    // РЁР°РїРєР°
     auto topRow = bounds.removeFromTop(42);
     auto titleArea = topRow.removeFromLeft(330);
     titleLabel.setBounds(titleArea.removeFromTop(24));
@@ -571,10 +574,10 @@ void PonyBeatbreakerAudioProcessorEditor::resized()
     topRow.removeFromRight(6);
     presetBox.setBounds(topRow.reduced(0, 3));
 
-    // Пропускаем область дисплея (74..170)
+    // РџСЂРѕРїСѓСЃРєР°РµРј РѕР±Р»Р°СЃС‚СЊ РґРёСЃРїР»РµСЏ (74..170)
     bounds.removeFromTop(114);
 
-    // Панель Органика <-> Хаос
+    // РџР°РЅРµР»СЊ РћСЂРіР°РЅРёРєР° <-> РҐР°РѕСЃ
     auto chaosRow = bounds.removeFromTop(40).reduced(12, 6);
     organicLeftLabel.setBounds(chaosRow.removeFromLeft(88));
     chaosRightLabel.setBounds(chaosRow.removeFromRight(52));
@@ -582,7 +585,7 @@ void PonyBeatbreakerAudioProcessorEditor::resized()
 
     bounds.removeFromTop(12);
 
-    // 6 карточек модулей (2 ряда по 3)
+    // 6 РєР°СЂС‚РѕС‡РµРє РјРѕРґСѓР»РµР№ (2 СЂСЏРґР° РїРѕ 3)
     const int colGap = 12;
     const int rowGap = 12;
     const int cardW = (bounds.getWidth() - colGap * 2) / 3;
@@ -596,7 +599,7 @@ void PonyBeatbreakerAudioProcessorEditor::resized()
                                     cardW, cardH).reduced(12, 10);
     };
 
-    // Карточка 1: TEMPO WARP
+    // РљР°СЂС‚РѕС‡РєР° 1: TEMPO WARP
     {
         auto c = getCardBounds(0);
         warpToggle.setBounds(c.removeFromTop(30));
@@ -605,7 +608,7 @@ void PonyBeatbreakerAudioProcessorEditor::resized()
         warpDepthKnob.setBounds(c);
     }
 
-    // Карточка 2: CHAOS PITCH (Knob + Scale ComboBox)
+    // РљР°СЂС‚РѕС‡РєР° 2: CHAOS PITCH (Knob + Scale ComboBox)
     {
         auto c = getCardBounds(1);
         pitchToggle.setBounds(c.removeFromTop(30));
@@ -618,7 +621,7 @@ void PonyBeatbreakerAudioProcessorEditor::resized()
         pitchScaleBox.setBounds(rightHalf.removeFromTop(30));
     }
 
-    // Карточка 3: EAR FLIP (2 Knobs: Speed + Width)
+    // РљР°СЂС‚РѕС‡РєР° 3: EAR FLIP (2 Knobs: Speed + Width)
     {
         auto c = getCardBounds(2);
         earFlipToggle.setBounds(c.removeFromTop(30));
@@ -631,7 +634,7 @@ void PonyBeatbreakerAudioProcessorEditor::resized()
         stereoWidthKnob.setBounds(c);
     }
 
-    // Карточка 4: STUTTER & GATE (Knob + Grid ComboBox)
+    // РљР°СЂС‚РѕС‡РєР° 4: STUTTER & GATE (Knob + Grid ComboBox)
     {
         auto c = getCardBounds(3);
         stutterToggle.setBounds(c.removeFromTop(30));
@@ -644,7 +647,7 @@ void PonyBeatbreakerAudioProcessorEditor::resized()
         stutterGridBox.setBounds(rightHalf.removeFromTop(30));
     }
 
-    // Карточка 5: REVERSE & TAPE STOP (2 Knobs)
+    // РљР°СЂС‚РѕС‡РєР° 5: REVERSE & TAPE STOP (2 Knobs)
     {
         auto c = getCardBounds(4);
         reverseToggle.setBounds(c.removeFromTop(30));
@@ -657,7 +660,7 @@ void PonyBeatbreakerAudioProcessorEditor::resized()
         tapeStopKnob.setBounds(c);
     }
 
-    // Карточка 6: SATURATION & FILTER (2 Knobs)
+    // РљР°СЂС‚РѕС‡РєР° 6: SATURATION & FILTER (2 Knobs)
     {
         auto c = getCardBounds(5);
         fatToggle.setBounds(c.removeFromTop(30));
@@ -670,7 +673,7 @@ void PonyBeatbreakerAudioProcessorEditor::resized()
         filterCutoffKnob.setBounds(c);
     }
 
-    // Мастер-ручки Dry/Wet и Output Gain в нижней панели
+    // РњР°СЃС‚РµСЂ-СЂСѓС‡РєРё Dry/Wet Рё Output Gain РІ РЅРёР¶РЅРµР№ РїР°РЅРµР»Рё
     auto masterControls = juce::Rectangle<int>(450, 564, 240, 84);
     auto mLeft = masterControls.removeFromLeft(115);
     dryWetLbl.setBounds(mLeft.removeFromBottom(16));
